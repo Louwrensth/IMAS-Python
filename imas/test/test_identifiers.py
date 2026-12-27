@@ -122,10 +122,13 @@ def test_identifier_struct_assignment_with_aliases():
     wallids.description_ggd[0].material[0].grid_subset.resize(1)
     mat = wallids.description_ggd[0].material[0].grid_subset[0].identifiers
     mat.names.extend([""] * 1)
-    mat.indices.resize(1)
+    # mat.indices.resize(1)  # would resize a np.int32 array of shape (0,) to (1,)
+    # FIXME: resize() is limited in numpy 2.4, see
+    # https://numpy.org/doc/stable/reference/generated/numpy.ndarray.resize.html
+    # avoiding it here by simple assignment:
+    mat.indices = [20]
     mat.descriptions.extend([""] * 1)
     mat.names[0] = mid.U_235.name
-    mat.indices[0] = 20
     mat.descriptions[0] = "Uranium 235 isotope"
 
     # Basic attribute checks
@@ -238,9 +241,8 @@ def test_identifier_alias_equality():
     wallids4.description_ggd[0].material[0].grid_subset.resize(1)
     mat4 = wallids4.description_ggd[0].material[0].grid_subset[0].identifiers
     mat4.names.extend([""] * 1)
-    mat4.indices.resize(1)
     mat4.names[0] = "235U"
-    mat4.indices[0] = 999
+    mat4.indices = [999]
     assert mat4.indices[0] != target.index
     assert mat4.names[0] == target.name
 
@@ -251,14 +253,11 @@ def test_identifier_alias_equality():
     wallids5.description_ggd[0].material[0].grid_subset.resize(1)
     mat5 = wallids5.description_ggd[0].material[0].grid_subset[0].identifiers
     mat5.names.extend([""] * 3)
-    mat5.indices.resize(3)
     mat5.descriptions.extend([""] * 3)
     mat5.names[0] = "235U"
     mat5.names[1] = "238U"
     mat5.names[2] = mid.U_235.name  # Use alias as name
-    mat5.indices[0] = 20
-    mat5.indices[1] = 21
-    mat5.indices[2] = 20
+    mat5.indices = [20, 21, 20]
     mat5.descriptions[0] = "Uranium 235 isotope"
     mat5.descriptions[1] = "Uranium 238 isotope"
     mat5.descriptions[2] = "Uranium 235 isotope"
